@@ -149,26 +149,21 @@ export const EmailReducer = (
           : email
       )
 
-      let updatedSidebarItems = state.sidebarItems
-      if (!action.email.read) {
-        const updatedSidebarFolders = state.sidebarItems.folders.map(
-          (folder) => {
-            if (folder.name == "starred") {
-              return {
-                ...folder,
-                unreadCount: action.email.isStarred
-                  ? folder.unreadCount - 1
-                  : folder.unreadCount + 1,
-              }
-            } else {
-              return folder
-            }
+      const updatedSidebarFolders = state.sidebarItems.folders.map((folder) => {
+        if (folder.name === "starred") {
+          return {
+            ...folder,
+            unreadCount: action.email.isStarred
+              ? folder.unreadCount - 1
+              : folder.unreadCount + 1,
           }
-        )
-        updatedSidebarItems = {
-          ...state.sidebarItems,
-          folders: updatedSidebarFolders,
+        } else {
+          return folder
         }
+      })
+      const updatedSidebarItems = {
+        ...state.sidebarItems,
+        folders: updatedSidebarFolders,
       }
 
       return {
@@ -189,7 +184,7 @@ export const EmailReducer = (
 
       const folderName = getEmailFolderNames(action.email)
       const updatedSidebarFolders = state.sidebarItems.folders.map((folder) => {
-        if (folderName.has(folder.name)) {
+        if (folderName.has(folder.name) && folder.name !== "starred") {
           return {
             ...folder,
             unreadCount: folder.unreadCount > 0 ? folder.unreadCount - 1 : 0,
