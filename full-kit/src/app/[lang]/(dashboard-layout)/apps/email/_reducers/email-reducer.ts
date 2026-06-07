@@ -138,7 +138,7 @@ export const EmailReducer = (
     }
 
     case "toggleStarEmail": {
-      const updatedInitalEmails = state.initialEmails.map((email) =>
+      const updatedInitialEmails = state.initialEmails.map((email) =>
         email.id === action.email.id
           ? { ...email, isStarred: !email.isStarred }
           : email
@@ -173,7 +173,7 @@ export const EmailReducer = (
 
       return {
         ...state,
-        initialEmails: updatedInitalEmails,
+        initialEmails: updatedInitialEmails,
         emails: updatedEmails,
         sidebarItems: updatedSidebarItems,
       }
@@ -183,7 +183,7 @@ export const EmailReducer = (
       const updatedEmails = state.emails.map((email) =>
         email.id === action.email.id ? { ...email, read: true } : email
       )
-      const updatedInitalEmails = state.initialEmails.map((email) =>
+      const updatedInitialEmails = state.initialEmails.map((email) =>
         email.id === action.email.id ? { ...email, read: true } : email
       )
 
@@ -218,7 +218,7 @@ export const EmailReducer = (
       return {
         ...state,
         emails: updatedEmails,
-        initialEmails: updatedInitalEmails,
+        initialEmails: updatedInitialEmails,
         sidebarItems: updatedSidebarItems,
       }
     }
