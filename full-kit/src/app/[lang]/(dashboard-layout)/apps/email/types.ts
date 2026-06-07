@@ -17,7 +17,6 @@ export interface EmailType {
   subject: string
   content: string
   read: boolean
-  starred: boolean
   createdAt: Date
   label?: "personal" | "important" | "work"
   isDraft: boolean

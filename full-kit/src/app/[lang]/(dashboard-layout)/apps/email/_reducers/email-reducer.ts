@@ -140,12 +140,12 @@ export const EmailReducer = (
     case "toggleStarEmail": {
       const updatedInitalEmails = state.initialEmails.map((email) =>
         email.id === action.email.id
-          ? { ...email, starred: !email.starred }
+          ? { ...email, isStarred: !email.isStarred }
           : email
       )
       const updatedEmails = state.emails.map((email) =>
         email.id === action.email.id
-          ? { ...email, starred: !email.starred }
+          ? { ...email, isStarred: !email.isStarred }
           : email
       )
 
@@ -156,7 +156,7 @@ export const EmailReducer = (
             if (folder.name == "starred") {
               return {
                 ...folder,
-                unreadCount: action.email.starred
+                unreadCount: action.email.isStarred
                   ? folder.unreadCount - 1
                   : folder.unreadCount + 1,
               }

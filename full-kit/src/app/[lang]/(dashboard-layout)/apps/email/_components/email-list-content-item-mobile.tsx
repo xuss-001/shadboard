@@ -30,7 +30,7 @@ export function EmailListContentItemMoblie({
   const router = useRouter()
   const pathname = usePathname()
 
-  const isStarred = email.starred
+  const isStarred = email.isStarred
 
   function handleOnKeyDown(e: KeyboardEvent) {
     if (e.key === "Enter" || e.key === " ") {
