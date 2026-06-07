@@ -1,9 +1,4 @@
-import {
-  useParams,
-  usePathname,
-  useRouter,
-  useSearchParams,
-} from "next/navigation"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { ChevronLeft, ChevronRight, RotateCw } from "lucide-react"
 
 import { useEmailContext } from "../_hooks/use-email-context"
@@ -21,18 +16,22 @@ export function EmailListHeader() {
   const { emailState } = useEmailContext()
   const router = useRouter()
   const pathname = usePathname()
-  const params = useParams()
   const searchParams = useSearchParams()
 
   const pageQuery = searchParams.get("page")
     ? parseInt(searchParams.get("page") as string)
-    : 1 // Get the current page from the search params, default to page 1
-  const filterParam = params.segment as string
+    : 1
+
+  function buildUrlWithPage(page: number) {
+    const params = new URLSearchParams(searchParams.toString())
+    params.set("page", String(page))
+    return `${pathname}?${params.toString()}`
+  }
 
   return (
     <CardHeader className="flex-row justify-between items-center gap-x-1.5 space-y-0 px-3 pb-0">
       <EmailMenuButton isIcon />
-      <EmailListSearchForm pageQuery={pageQuery} filterParam={filterParam} />
+      <EmailListSearchForm />
       <Button
         variant="ghost"
         size="icon"
@@ -49,7 +48,7 @@ export function EmailListHeader() {
               variant="ghost"
               size="icon"
               onClick={() => {
-                router.push(`${pathname}?page=${pageQuery - 1}`)
+                router.push(buildUrlWithPage(pageQuery - 1))
               }}
               aria-label="Go to previous page"
               disabled={pageQuery <= 1}
@@ -62,7 +61,7 @@ export function EmailListHeader() {
               variant="ghost"
               size="icon"
               onClick={() => {
-                router.push(`${pathname}?page=${pageQuery + 1}`)
+                router.push(buildUrlWithPage(pageQuery + 1))
               }}
               aria-label="Go to next page"
               disabled={pageQuery >= emailState.totalPages}

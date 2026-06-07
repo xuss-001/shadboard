@@ -11,19 +11,31 @@ import { EmailListContentHeader } from "./email-list-content-header"
 import { EmailListContentMobile } from "./email-list-content-mobile"
 
 export function EmailListContent() {
-  const { handleGetFilteredEmails } = useEmailContext()
+  const { handleGetFilteredEmails, handleGetFilteredEmailsBySearchTerm } =
+    useEmailContext()
   const params = useParams()
   const searchParams = useSearchParams()
   const isMediumOrSmaller = useMedia("(max-width: 767px)")
 
   const page = searchParams.get("page")
     ? parseInt(searchParams.get("page") as string)
-    : 1 // Get the current page from the search params, default to page 1
+    : 1
   const filter = params.filter as string
+  const searchTerm = searchParams.get("search") ?? ""
 
   useEffect(() => {
-    handleGetFilteredEmails(filter, page)
-  }, [page, filter, handleGetFilteredEmails])
+    if (searchTerm) {
+      handleGetFilteredEmailsBySearchTerm(searchTerm, filter, page)
+    } else {
+      handleGetFilteredEmails(filter, page)
+    }
+  }, [
+    page,
+    filter,
+    searchTerm,
+    handleGetFilteredEmails,
+    handleGetFilteredEmailsBySearchTerm,
+  ])
 
   return (
     <CardContent className="flex-1 h-full flex flex-col p-0">

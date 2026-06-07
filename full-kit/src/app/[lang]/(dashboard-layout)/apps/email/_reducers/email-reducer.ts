@@ -46,19 +46,20 @@ export const EmailReducer = (
           email.label === action.filter
       )
 
-      // Paginate the filtered emails
-      const startIndex = (action.currentPage - 1) * PAGE_SIZE
+      const totalPages = Math.ceil(filteredEmails.length / PAGE_SIZE) || 1
+      const currentPage = Math.min(Math.max(action.currentPage, 1), totalPages)
+      const totalEmails = filteredEmails.length
+
+      const startIndex = (currentPage - 1) * PAGE_SIZE
       const endIndex = startIndex + PAGE_SIZE
       const updatedEmails = filteredEmails.slice(startIndex, endIndex)
-      const totalPages = Math.ceil(filteredEmails.length / PAGE_SIZE)
-      const totalEmails = filteredEmails.length
 
       return {
         ...state,
         emails: updatedEmails,
         selectedEmails: [],
         totalPages,
-        currentPage: action.currentPage,
+        currentPage,
         totalEmails,
       }
     }
@@ -72,7 +73,6 @@ export const EmailReducer = (
           email.label === action.filter
       )
 
-      // Apply term-based search if 'term' is provided
       if (action.term) {
         filteredEmails = filteredEmails.filter(
           (email) =>
@@ -81,18 +81,20 @@ export const EmailReducer = (
         )
       }
 
-      // Paginate the filtered emails
-      const startIndex = (action.currentPage - 1) * PAGE_SIZE
+      const totalPages = Math.ceil(filteredEmails.length / PAGE_SIZE) || 1
+      const currentPage = Math.min(Math.max(action.currentPage, 1), totalPages)
+      const totalEmails = filteredEmails.length
+
+      const startIndex = (currentPage - 1) * PAGE_SIZE
       const endIndex = startIndex + PAGE_SIZE
       const updatedEmails = filteredEmails.slice(startIndex, endIndex)
-      const totalPages = Math.ceil(filteredEmails.length / PAGE_SIZE)
-      const totalEmails = filteredEmails.length
 
       return {
         ...state,
         emails: updatedEmails,
+        selectedEmails: [],
         totalPages,
-        currentPage: action.currentPage,
+        currentPage,
         totalEmails,
       }
     }

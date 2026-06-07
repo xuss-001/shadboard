@@ -1,41 +1,59 @@
 "use client"
 
+import { useEffect } from "react"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
+import { useDebounce } from "react-use"
 import { Search } from "lucide-react"
 
 import type { EmailListSearchFormType } from "../types"
 
 import { EmailListSearchSchema } from "../_schemas/email-list-search-schema"
 
-import { useEmailContext } from "../_hooks/use-email-context"
 import { Form, FormControl, FormField, FormItem } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 
-interface EmailListSearchFormProps {
-  pageQuery: number
-  filterParam: string
-}
+export function EmailListSearchForm() {
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
 
-export function EmailListSearchForm({
-  pageQuery,
-  filterParam,
-}: EmailListSearchFormProps) {
-  const { handleGetFilteredEmailsBySearchTerm } = useEmailContext()
+  const searchTermFromUrl = searchParams.get("search") ?? ""
+
   const form = useForm<EmailListSearchFormType>({
     resolver: zodResolver(EmailListSearchSchema),
     defaultValues: {
-      term: "",
+      term: searchTermFromUrl,
     },
   })
 
-  const onSubmit = async (data: EmailListSearchFormType) => {
-    handleGetFilteredEmailsBySearchTerm(data.term, filterParam, pageQuery)
-  }
+  const watchedTerm = form.watch("term")
+
+  useDebounce(
+    () => {
+      const params = new URLSearchParams(searchParams.toString())
+      if (watchedTerm.trim()) {
+        params.set("search", watchedTerm.trim())
+      } else {
+        params.delete("search")
+      }
+      params.set("page", "1")
+      router.replace(`${pathname}?${params.toString()}`)
+    },
+    300,
+    [watchedTerm]
+  )
+
+  useEffect(() => {
+    if (searchTermFromUrl !== form.getValues("term")) {
+      form.reset({ term: searchTermFromUrl })
+    }
+  }, [searchTermFromUrl, form])
 
   return (
     <Form {...form}>
-      <form onChange={form.handleSubmit(onSubmit)} className="grow">
+      <form className="grow">
         <FormField
           control={form.control}
           name="term"
