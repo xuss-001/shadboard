@@ -6,25 +6,14 @@ import { useCookie } from "react-use"
 import type { LocaleType, SettingsType } from "@/types"
 import type { ReactNode } from "react"
 
+import { parseSettingsCookie } from "@/lib/settings"
+
 export const defaultSettings: SettingsType = {
   theme: "zinc",
   mode: "system",
   radius: 0.5,
   layout: "vertical",
   locale: "en",
-}
-
-function readSettingsFromCookie(): Partial<SettingsType> | null {
-  if (typeof document === "undefined") return null
-  try {
-    const match = document.cookie
-      .split("; ")
-      .find((row) => row.startsWith("settings="))
-    if (!match) return null
-    return JSON.parse(decodeURIComponent(match.split("=")[1]))
-  } catch {
-    return null
-  }
 }
 
 export const SettingsContext = createContext<
@@ -46,21 +35,20 @@ export function SettingsProvider({
   const [storedSettings, setStoredSettings, deleteStoredSettings] =
     useCookie("settings")
   const [settings, setSettings] = useState<SettingsType>(() => {
-    const fromCookie = readSettingsFromCookie()
+    const fromCookie = parseSettingsCookie(
+      typeof document !== "undefined"
+        ? document.cookie
+            .split("; ")
+            .find((row) => row.startsWith("settings="))
+            ?.split("=")[1]
+        : null
+    )
     return { ...defaultSettings, ...fromCookie, locale }
   })
 
   useEffect(() => {
-    if (storedSettings) {
-      try {
-        const parsed = JSON.parse(storedSettings)
-        setSettings((prev) => ({ ...prev, ...parsed, locale }))
-      } catch {
-        setSettings((prev) => ({ ...prev, ...defaultSettings, locale }))
-      }
-    } else {
-      setSettings((prev) => ({ ...prev, ...defaultSettings, locale }))
-    }
+    const parsed = parseSettingsCookie(storedSettings ?? null)
+    setSettings((prev) => ({ ...prev, ...parsed, locale }))
   }, [storedSettings, locale])
 
   const updateSettings = useCallback(
