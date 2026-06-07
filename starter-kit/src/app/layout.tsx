@@ -1,6 +1,13 @@
-import { Cairo, Lato } from "next/font/google"
+import { Lato } from "next/font/google"
+import { cookies } from "next/headers"
 
 import { cn } from "@/lib/utils"
+import {
+  getBodyThemeClasses,
+  getHtmlModeClass,
+  parseSettingsCookie,
+  themeInitInlineScript,
+} from "@/lib/settings"
 
 import "./globals.css"
 
@@ -12,8 +19,6 @@ import type { ReactNode } from "react"
 import { Toaster as Sonner } from "@/components/ui/sonner"
 import { Toaster } from "@/components/ui/toaster"
 
-// Define metadata for the application
-// More info: https://nextjs.org/docs/app/building-your-application/optimizing/metadata
 export const metadata: Metadata = {
   title: {
     template: "%s | Shadboard",
@@ -23,32 +28,35 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.BASE_URL as string),
 }
 
-// Define fonts for the application
-// More info: https://nextjs.org/docs/app/building-your-application/optimizing/fonts
 const latoFont = Lato({
   subsets: ["latin"],
   weight: ["100", "300", "400", "700", "900"],
   style: ["normal", "italic"],
   variable: "--font-lato",
 })
-const cairoFont = Cairo({
-  subsets: ["arabic"],
-  weight: ["400", "700"],
-  style: ["normal"],
-  variable: "--font-cairo",
-})
 
-export default function RootLayout(props: { children: ReactNode }) {
-  const { children } = props
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const cookieStore = await cookies()
+  const settings = parseSettingsCookie(cookieStore.get("settings")?.value)
+  const bodyThemeClasses = getBodyThemeClasses(settings)
+  const htmlModeClass = getHtmlModeClass(settings)
 
   return (
-    <html lang="en" dir="ltr" suppressHydrationWarning>
+    <html
+      lang="en"
+      dir="ltr"
+      className={htmlModeClass ?? undefined}
+      suppressHydrationWarning={htmlModeClass === null}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitInlineScript }} />
+      </head>
       <body
         className={cn(
-          "[&:lang(en)]:font-lato [&:lang(ar)]:font-cairo", // Set font styles based on the language
-          "bg-background text-foreground antialiased overscroll-none", // Set background, text, , anti-aliasing styles, and overscroll behavior
-          latoFont.variable, // Include Lato font variable
-          cairoFont.variable // Include Cairo font variable
+          "[&:lang(en)]:font-lato",
+          bodyThemeClasses,
+          "bg-background text-foreground antialiased overscroll-none",
+          latoFont.variable
         )}
       >
         <Providers locale="en">

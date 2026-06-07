@@ -76,9 +76,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     bodyObserver.observe(html, { attributes: true, attributeFilter: ["class"] })
     observerRef.current = bodyObserver
 
+    const handlePageShow = () => {
+      enforceClasses()
+    }
+    window.addEventListener("pageshow", handlePageShow)
+
     return () => {
       bodyObserver.disconnect()
       observerRef.current = null
+      window.removeEventListener("pageshow", handlePageShow)
     }
   }, [settings.theme, settings.radius, isDarkMode])
 

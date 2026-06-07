@@ -6,6 +6,8 @@ import { useCookie } from "react-use"
 import type { LocaleType, SettingsType } from "@/types"
 import type { ReactNode } from "react"
 
+import { parseSettingsCookie } from "@/lib/settings"
+
 export const defaultSettings: SettingsType = {
   theme: "zinc",
   mode: "system",
@@ -32,14 +34,21 @@ export function SettingsProvider({
 }) {
   const [storedSettings, setStoredSettings, deleteStoredSettings] =
     useCookie("settings")
-  const [settings, setSettings] = useState<SettingsType | null>(null)
+  const [settings, setSettings] = useState<SettingsType>(() => {
+    const fromCookie = parseSettingsCookie(
+      typeof document !== "undefined"
+        ? document.cookie
+            .split("; ")
+            .find((row) => row.startsWith("settings="))
+            ?.split("=")[1]
+        : null
+    )
+    return { ...defaultSettings, ...fromCookie, locale }
+  })
 
   useEffect(() => {
-    if (storedSettings) {
-      setSettings(JSON.parse(storedSettings))
-    } else {
-      setSettings({ ...defaultSettings, locale })
-    }
+    const parsed = parseSettingsCookie(storedSettings ?? null)
+    setSettings((prev) => ({ ...prev, ...parsed, locale }))
   }, [storedSettings, locale])
 
   const updateSettings = useCallback(
@@ -52,13 +61,8 @@ export function SettingsProvider({
 
   const resetSettings = useCallback(() => {
     deleteStoredSettings()
-    setSettings(defaultSettings)
-  }, [deleteStoredSettings])
-
-  // Render children only when settings are ready
-  if (!settings) {
-    return null
-  }
+    setSettings({ ...defaultSettings, locale })
+  }, [deleteStoredSettings, locale])
 
   return (
     <SettingsContext.Provider
