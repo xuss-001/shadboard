@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -18,6 +18,7 @@ export function EmailListSearchForm() {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
+  const isMountedRef = useRef(true)
 
   const searchTermFromUrl = searchParams.get("search") ?? ""
 
@@ -30,8 +31,16 @@ export function EmailListSearchForm() {
 
   const watchedTerm = form.watch("term")
 
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+    }
+  }, [])
+
   useDebounce(
     () => {
+      if (!isMountedRef.current) return
       const params = new URLSearchParams(searchParams.toString())
       if (watchedTerm.trim()) {
         params.set("search", watchedTerm.trim())

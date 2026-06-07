@@ -48,7 +48,7 @@ export function EmailListHeader() {
               variant="ghost"
               size="icon"
               onClick={() => {
-                router.push(buildUrlWithPage(pageQuery - 1))
+                router.replace(buildUrlWithPage(pageQuery - 1))
               }}
               aria-label="Go to previous page"
               disabled={pageQuery <= 1}
@@ -61,7 +61,7 @@ export function EmailListHeader() {
               variant="ghost"
               size="icon"
               onClick={() => {
-                router.push(buildUrlWithPage(pageQuery + 1))
+                router.replace(buildUrlWithPage(pageQuery + 1))
               }}
               aria-label="Go to next page"
               disabled={pageQuery >= emailState.totalPages}
