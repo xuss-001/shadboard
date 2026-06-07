@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
-import { useParams, useSearchParams } from "next/navigation"
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useMedia } from "react-use"
 
 import { useEmailContext } from "../_hooks/use-email-context"
@@ -11,15 +11,19 @@ import { EmailListContentHeader } from "./email-list-content-header"
 import { EmailListContentMobile } from "./email-list-content-mobile"
 
 export function EmailListContent() {
-  const { handleGetFilteredEmails, handleGetFilteredEmailsBySearchTerm } =
-    useEmailContext()
+  const {
+    emailState,
+    handleGetFilteredEmails,
+    handleGetFilteredEmailsBySearchTerm,
+  } = useEmailContext()
   const params = useParams()
+  const router = useRouter()
+  const pathname = usePathname()
   const searchParams = useSearchParams()
   const isMediumOrSmaller = useMedia("(max-width: 767px)")
 
-  const page = searchParams.get("page")
-    ? parseInt(searchParams.get("page") as string)
-    : 1
+  const rawPage = searchParams.get("page")
+  const page = rawPage ? parseInt(rawPage) : 1
   const filter = params.filter as string
   const searchTerm = searchParams.get("search") ?? ""
 
@@ -36,6 +40,16 @@ export function EmailListContent() {
     handleGetFilteredEmails,
     handleGetFilteredEmailsBySearchTerm,
   ])
+
+  useEffect(() => {
+    if (rawPage === null && emailState.currentPage === 1) return
+    const parsedPage = rawPage ? parseInt(rawPage) : NaN
+    if (parsedPage !== emailState.currentPage) {
+      const newParams = new URLSearchParams(searchParams.toString())
+      newParams.set("page", String(emailState.currentPage))
+      router.replace(`${pathname}?${newParams.toString()}`)
+    }
+  }, [rawPage, emailState.currentPage, searchParams, router, pathname])
 
   return (
     <CardContent className="flex-1 h-full flex flex-col p-0">

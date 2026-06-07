@@ -18,9 +18,7 @@ export function EmailListHeader() {
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  const pageQuery = searchParams.get("page")
-    ? parseInt(searchParams.get("page") as string)
-    : 1
+  const currentPage = emailState.currentPage
 
   function buildUrlWithPage(page: number) {
     const params = new URLSearchParams(searchParams.toString())
@@ -48,10 +46,10 @@ export function EmailListHeader() {
               variant="ghost"
               size="icon"
               onClick={() => {
-                router.replace(buildUrlWithPage(pageQuery - 1))
+                router.replace(buildUrlWithPage(currentPage - 1))
               }}
               aria-label="Go to previous page"
-              disabled={pageQuery <= 1}
+              disabled={currentPage <= 1}
             >
               <ChevronLeft className="h-4 w-4 rtl:-scale-100" />
             </Button>
@@ -61,10 +59,10 @@ export function EmailListHeader() {
               variant="ghost"
               size="icon"
               onClick={() => {
-                router.replace(buildUrlWithPage(pageQuery + 1))
+                router.replace(buildUrlWithPage(currentPage + 1))
               }}
               aria-label="Go to next page"
-              disabled={pageQuery >= emailState.totalPages}
+              disabled={currentPage >= emailState.totalPages}
             >
               <ChevronRight className="h-4 w-4 rtl:-scale-100" />
             </Button>
