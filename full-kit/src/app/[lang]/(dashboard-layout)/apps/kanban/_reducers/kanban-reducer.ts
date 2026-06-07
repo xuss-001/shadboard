@@ -61,15 +61,37 @@ export const KanbanReducer = (
     }
 
     case "updateTask": {
+      const { task: updatedTask } = action
+
       return {
         ...state,
         columns: state.columns.map((column) => {
-          const updatedTasks = column.tasks.map((task) =>
-            task.id === action.task.id
-              ? { ...action.task, column_id: column.id } // Update the matching task
-              : task
-          )
-          return { ...column, tasks: updatedTasks } // Replace the column's task list with updated tasks
+          if (column.id === updatedTask.columnId) {
+            const taskExists = column.tasks.some(
+              (task) => task.id === updatedTask.id
+            )
+            if (taskExists) {
+              return {
+                ...column,
+                tasks: column.tasks.map((task) =>
+                  task.id === updatedTask.id ? { ...updatedTask } : task
+                ),
+              }
+            } else {
+              return {
+                ...column,
+                tasks: [
+                  ...column.tasks,
+                  { ...updatedTask, order: column.tasks.length },
+                ],
+              }
+            }
+          } else {
+            return {
+              ...column,
+              tasks: column.tasks.filter((task) => task.id !== updatedTask.id),
+            }
+          }
         }),
       }
     }
@@ -150,8 +172,8 @@ export const KanbanReducer = (
               const updatedDestinationTasks = [...column.tasks]
               const movedTaskWithUpdatedColumnId = {
                 ...movedTask,
-                column_id: destination.columnId, // Update column ID for the moved task
-                order: updatedDestinationTasks.length, // Assign new order
+                columnId: destination.columnId,
+                order: updatedDestinationTasks.length,
               }
               updatedDestinationTasks.splice(
                 destination.index,
