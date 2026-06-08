@@ -1,6 +1,5 @@
 "use client"
 
-import { useRef } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { Send } from "lucide-react"
@@ -22,8 +21,7 @@ import {
 import { Input } from "@/components/ui/input"
 
 export function TextMessageForm() {
-  const { handleAddTextMessage } = useChatContext()
-  const isSendingRef = useRef(false)
+  const { handleAddTextMessage, isSending } = useChatContext()
   const form = useForm<TextMessageFormType>({
     resolver: zodResolver(TextMessageSchema),
     defaultValues: {
@@ -33,17 +31,12 @@ export function TextMessageForm() {
 
   const text = form.watch("text")
   const { isSubmitting, isValid } = form.formState
-  const isDisabled = isSubmitting || !isValid || isSendingRef.current
+  const isDisabled = isSubmitting || !isValid || isSending
 
   const onSubmit = async (data: TextMessageFormType) => {
-    if (isSendingRef.current) return
-    isSendingRef.current = true
-    try {
-      handleAddTextMessage(data.text)
-      form.reset() // Reset the form to the initial state
-    } finally {
-      isSendingRef.current = false
-    }
+    if (isSending) return
+    handleAddTextMessage(data.text)
+    form.reset() // Reset the form to the initial state
   }
 
   return (

@@ -7,6 +7,7 @@ import type { TextMessageSchema } from "./_schemas/text-message-schema"
 export interface ChatContextType {
   chatState: ChatStateType
   isChatSidebarOpen: boolean
+  isSending: boolean
   setIsChatSidebarOpen: (val: boolean) => void
   handleSelectChat: (chat: ChatType) => void
   handleAddTextMessage: (text: string) => void

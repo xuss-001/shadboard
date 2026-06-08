@@ -143,7 +143,9 @@ export const ChatReducer = (
     }
 
     case "selectChat": {
-      return { ...state, selectedChat: action.chat } // Set the selected chat
+      const latestChat =
+        state.chats.find((chat) => chat.id === action.chat.id) ?? action.chat
+      return { ...state, selectedChat: latestChat } // Set the selected chat (always use latest from chats)
     }
 
     default:

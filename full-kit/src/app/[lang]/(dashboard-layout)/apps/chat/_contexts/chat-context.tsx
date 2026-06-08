@@ -1,6 +1,12 @@
 "use client"
 
-import { createContext, useReducer, useState } from "react"
+import {
+  createContext,
+  useCallback,
+  useReducer,
+  useRef,
+  useState,
+} from "react"
 
 import type { FileType } from "@/types"
 import type { ReactNode } from "react"
@@ -27,34 +33,69 @@ export function ChatProvider({
   // Sidebar state management
   const [isChatSidebarOpen, setIsChatSidebarOpen] = useState(false)
 
+  // Global sending lock to prevent duplicate submissions across forms
+  const isSendingRef = useRef(false)
+  const [isSending, setIsSending] = useState(false)
+
+  const withSendingLock = useCallback(
+    async <T,>(fn: () => T): Promise<T | undefined> => {
+      if (isSendingRef.current) return undefined
+      isSendingRef.current = true
+      setIsSending(true)
+      try {
+        return fn()
+      } finally {
+        isSendingRef.current = false
+        setIsSending(false)
+      }
+    },
+    []
+  )
+
   // Handlers for message actions
-  const handleAddTextMessage = (text: string) => {
-    dispatch({ type: "addTextMessage", text })
-  }
+  const handleAddTextMessage = useCallback(
+    (text: string) => {
+      void withSendingLock(() => {
+        dispatch({ type: "addTextMessage", text })
+      })
+    },
+    [withSendingLock]
+  )
 
-  const handleAddImagesMessage = (images: FileType[]) => {
-    dispatch({ type: "addImagesMessage", images })
-  }
+  const handleAddImagesMessage = useCallback(
+    (images: FileType[]) => {
+      void withSendingLock(() => {
+        dispatch({ type: "addImagesMessage", images })
+      })
+    },
+    [withSendingLock]
+  )
 
-  const handleAddFilesMessage = (files: FileType[]) => {
-    dispatch({ type: "addFilesMessage", files })
-  }
+  const handleAddFilesMessage = useCallback(
+    (files: FileType[]) => {
+      void withSendingLock(() => {
+        dispatch({ type: "addFilesMessage", files })
+      })
+    },
+    [withSendingLock]
+  )
 
   // Handlers for chat actions
-  const handleSetUnreadCount = () => {
+  const handleSetUnreadCount = useCallback(() => {
     dispatch({ type: "setUnreadCount" })
-  }
+  }, [])
 
   // Selection handlers
-  const handleSelectChat = (chat: ChatType) => {
+  const handleSelectChat = useCallback((chat: ChatType) => {
     dispatch({ type: "selectChat", chat })
-  }
+  }, [])
 
   return (
     <ChatContext.Provider
       value={{
         chatState,
         isChatSidebarOpen,
+        isSending,
         setIsChatSidebarOpen,
         handleSelectChat,
         handleAddTextMessage,

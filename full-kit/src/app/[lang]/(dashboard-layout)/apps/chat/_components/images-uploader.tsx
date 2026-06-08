@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { Image, Send } from "lucide-react"
@@ -33,9 +33,8 @@ import { MAX_IMAGES, MAX_IMAGE_SIZE } from "../constants"
 const formattedImageSize = formatFileSize(MAX_IMAGE_SIZE)
 
 export function ImagesUploader() {
-  const { handleAddImagesMessage } = useChatContext()
+  const { handleAddImagesMessage, isSending } = useChatContext()
   const [isOpen, setIsOpen] = useState(false)
-  const isSendingRef = useRef(false)
 
   const form = useForm<ImagesUploaderFormType>({
     resolver: zodResolver(ImagesUploaderSchema),
@@ -45,17 +44,12 @@ export function ImagesUploader() {
   const { isSubmitting } = form.formState
 
   const onSubmit = async (data: ImagesUploaderFormType) => {
-    if (isSendingRef.current) return
-    isSendingRef.current = true
-    try {
-      handleAddImagesMessage(data.images)
+    if (isSending) return
+    handleAddImagesMessage(data.images)
 
-      // Reset to default
-      form.reset()
-      setIsOpen(false)
-    } finally {
-      isSendingRef.current = false
-    }
+    // Reset to default
+    form.reset()
+    setIsOpen(false)
   }
 
   return (
@@ -95,7 +89,8 @@ export function ImagesUploader() {
 
             <ButtonLoading
               size="icon"
-              isLoading={isSubmitting}
+              isLoading={isSubmitting || isSending}
+              disabled={isSubmitting || isSending}
               className="ms-auto mt-2"
               icon={Send}
               iconClassName="me-0"
