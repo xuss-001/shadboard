@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { Paperclip, Send } from "lucide-react"
@@ -35,6 +35,7 @@ const formattedFileSize = formatFileSize(MAX_FILE_SIZE)
 export function FilesUploader() {
   const { handleAddFilesMessage } = useChatContext()
   const [isOpen, setIsOpen] = useState(false)
+  const isSendingRef = useRef(false)
   const form = useForm<FilesUploaderFormType>({
     resolver: zodResolver(FilesUploaderSchema),
     defaultValues: {
@@ -45,11 +46,17 @@ export function FilesUploader() {
   const { isSubmitting } = form.formState
 
   const onSubmit = async (data: FilesUploaderFormType) => {
-    handleAddFilesMessage(data.files)
+    if (isSendingRef.current) return
+    isSendingRef.current = true
+    try {
+      handleAddFilesMessage(data.files)
 
-    // Reset to default
-    form.reset()
-    setIsOpen(false)
+      // Reset to default
+      form.reset()
+      setIsOpen(false)
+    } finally {
+      isSendingRef.current = false
+    }
   }
 
   return (

@@ -35,7 +35,12 @@ export const ChatReducer = (
         (chat) => (chat.id === id ? updatedChat : chat) // Update the relevant chat
       )
 
-      return { ...state, chats: updatedChats }
+      return {
+        ...state,
+        chats: updatedChats,
+        selectedChat:
+          state.selectedChat?.id === id ? updatedChat : state.selectedChat,
+      }
     }
 
     case "addImagesMessage": {
@@ -66,7 +71,12 @@ export const ChatReducer = (
         (chat) => (chat.id === id ? updatedChat : chat) // Update the relevant chat
       )
 
-      return { ...state, chats: updatedChats }
+      return {
+        ...state,
+        chats: updatedChats,
+        selectedChat:
+          state.selectedChat?.id === id ? updatedChat : state.selectedChat,
+      }
     }
 
     case "addFilesMessage": {
@@ -97,7 +107,12 @@ export const ChatReducer = (
         (chat) => (chat.id === id ? updatedChat : chat) // Update the relevant chat
       )
 
-      return { ...state, chats: updatedChats }
+      return {
+        ...state,
+        chats: updatedChats,
+        selectedChat:
+          state.selectedChat?.id === id ? updatedChat : state.selectedChat,
+      }
     }
 
     case "setUnreadCount": {
@@ -107,8 +122,11 @@ export const ChatReducer = (
 
       const { id } = state.selectedChat
 
+      const currentChat =
+        state.chats.find((chat) => chat.id === id) ?? state.selectedChat
+
       const updatedChat = {
-        ...state.selectedChat,
+        ...currentChat,
         unreadCount: 0, // Reset unread count for the selected chat
       }
 
@@ -116,7 +134,12 @@ export const ChatReducer = (
         (chat) => (chat.id === id ? updatedChat : chat) // Update the relevant chat
       )
 
-      return { ...state, chats: updatedChats }
+      return {
+        ...state,
+        chats: updatedChats,
+        selectedChat:
+          state.selectedChat?.id === id ? updatedChat : state.selectedChat,
+      }
     }
 
     case "selectChat": {

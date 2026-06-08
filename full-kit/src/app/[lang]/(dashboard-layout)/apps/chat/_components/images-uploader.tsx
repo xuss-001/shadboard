@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { Image, Send } from "lucide-react"
@@ -35,6 +35,7 @@ const formattedImageSize = formatFileSize(MAX_IMAGE_SIZE)
 export function ImagesUploader() {
   const { handleAddImagesMessage } = useChatContext()
   const [isOpen, setIsOpen] = useState(false)
+  const isSendingRef = useRef(false)
 
   const form = useForm<ImagesUploaderFormType>({
     resolver: zodResolver(ImagesUploaderSchema),
@@ -44,11 +45,17 @@ export function ImagesUploader() {
   const { isSubmitting } = form.formState
 
   const onSubmit = async (data: ImagesUploaderFormType) => {
-    handleAddImagesMessage(data.images)
+    if (isSendingRef.current) return
+    isSendingRef.current = true
+    try {
+      handleAddImagesMessage(data.images)
 
-    // Reset to default
-    form.reset()
-    setIsOpen(false)
+      // Reset to default
+      form.reset()
+      setIsOpen(false)
+    } finally {
+      isSendingRef.current = false
+    }
   }
 
   return (
